@@ -7,6 +7,9 @@ struct VMSetupView: View {
     @State private var showingISOImporter = false
     @State private var isImportingISO = false
     @State private var importError: String?
+    @State private var diskURL: URL? = VirtualDiskStore.existingDiskURL()
+    @State private var diskError: String?
+    @State private var isCreatingDisk = false
     @StateObject private var engine = VMEngine()
 
     private var configuration: VMConfiguration {
@@ -21,6 +24,7 @@ struct VMSetupView: View {
                     versionPicker
                     installerPicker
                     configurationCard
+                    diskStorageCard
                     engineStatus
                 }
                 .padding()
@@ -143,12 +147,12 @@ struct VMSetupView: View {
 
     private var configurationCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("VM-Konfiguration (vorläufig)")
+            Text("VM-Konfiguration")
                 .font(.headline)
             infoRow("Arbeitsspeicher", "\(configuration.memoryMiB / 1024) GB")
             infoRow("Virtuelle Festplatte", "\(configuration.diskSizeGiB) GB")
             infoRow("Betriebsart", "Lokal / offline")
-            Text("Diese Werte sind noch nicht mit QEMU verbunden und müssen auf dem iPhone getestet werden.")
+            Text("Die virtuelle Festplatte wächst bei Nutzung bis maximal 25 GB. Der tatsächlich nutzbare Platz hängt vom freien iPhone-Speicher ab.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.top, 4)
@@ -176,6 +180,49 @@ struct VMSetupView: View {
         }
         .padding()
         .background(.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+
+    private var diskStorageCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Lokaler Windows-Speicher", systemImage: "internaldrive")
+                .font(.headline)
+            Text(diskURL == nil ? "Noch keine virtuelle Festplatte erstellt." : "Virtuelle Festplatte vorbereitet: bis zu 25 GB")
+                .font(.subheadline)
+                .foregroundStyle(diskURL == nil ? .secondary : .green)
+            Text("Die Datei bleibt im privaten App-Speicher. Sie belegt nicht sofort 25 GB, sondern ist als dynamisch wachsendes Laufwerk vorgesehen.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button {
+                Task { await createVirtualDisk() }
+            } label: {
+                HStack {
+                    if isCreatingDisk { ProgressView().tint(.white) }
+                    Text(isCreatingDisk ? "Wird vorbereitet …" : (diskURL == nil ? "25-GB-Laufwerk vorbereiten" : "Laufwerk ist vorbereitet"))
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(isCreatingDisk || diskURL != nil)
+            if let diskError {
+                Text(diskError).font(.footnote).foregroundStyle(.red)
+            }
+        }
+        .padding()
+        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    @MainActor
+    private func createVirtualDisk() async {
+        isCreatingDisk = true
+        diskError = nil
+        defer { isCreatingDisk = false }
+        do {
+            diskURL = try await VirtualDiskStore.createDisk(maxSizeGiB: 25)
+        } catch {
+            diskError = error.localizedDescription
+        }
     }
 
     @MainActor
