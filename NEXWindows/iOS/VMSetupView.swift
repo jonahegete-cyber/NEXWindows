@@ -95,7 +95,7 @@ struct VMSetupView: View {
 
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: selectedISO == nil ? "doc" : "checkmark.seal.fill")
-                    .foregroundStyle(selectedISO == nil ? .secondary : .green)
+                    .foregroundStyle(selectedISO == nil ? Color.secondary : Color.green)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(selectedISO?.lastPathComponent ?? "Noch keine ISO gespeichert")
                         .font(.subheadline.weight(.medium))
