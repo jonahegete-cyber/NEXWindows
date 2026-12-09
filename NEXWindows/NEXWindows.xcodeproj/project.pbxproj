@@ -26,6 +26,10 @@
 		C10000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
+/* Begin PBXResourcesBuildPhase section */
+		C20000000000000000000001 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXGroup section */
 		D10000000000000000000001 = {
 			isa = PBXGroup;
@@ -77,6 +81,7 @@
 			buildPhases = (
 				E10000000000000000000001 /* Sources */,
 				C10000000000000000000001 /* Frameworks */,
+				C20000000000000000000001 /* Resources */,
 			);
 			buildRules = ();
 			dependencies = ();
