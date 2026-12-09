@@ -22,15 +22,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        working-directory: NEXWindows
+        run: xcodegen generate --spec project.yml
+
       - name: Show Xcode version
         run: |
           xcodebuild -version
           xcodebuild -showsdks
 
-      - name: Validate Xcode project
+      - name: Validate generated project
         run: |
           plutil -lint NEXWindows/NEXWindows.xcodeproj/project.pbxproj
           xcodebuild -list -project NEXWindows/NEXWindows.xcodeproj
+          xcodebuild -showBuildSettings -project NEXWindows/NEXWindows.xcodeproj -scheme NEXWindows -sdk iphonesimulator
 
       - name: Build NEXWindows for iOS Simulator
         run: |
