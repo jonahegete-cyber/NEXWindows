@@ -146,7 +146,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = NEXWindows;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.nexi.NEXWindows;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nexi.nexwindows;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_EMIT_LOC_STRINGS = YES;
