@@ -1,0 +1,45 @@
+name: Build UTM SE iOS engine
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/utm-se-engine.yml"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build-utm-se:
+    name: Build UTM SE for iPhone (arm64, no JIT)
+    runs-on: macos-15
+    timeout-minutes: 360
+    steps:
+      - name: Checkout UTM with submodules
+        uses: actions/checkout@v4
+        with:
+          repository: utmapp/UTM
+          ref: main
+          submodules: recursive
+          path: UTM
+      - name: Select Xcode
+        run: |
+          xcode-select -p
+          xcodebuild -version
+      - name: Build UTM SE and QEMU dependencies
+        working-directory: UTM
+        run: |
+          set -o pipefail
+          ./scripts/build_dependencies.sh -p ios-tci -a arm64
+          ./scripts/build_utm.sh -k iphoneos -s iOS-SE -a arm64 -o ../UTMBuild
+      - name: Package unsigned IPA for inspection
+        working-directory: UTM
+        run: |
+          ./scripts/package.sh ipa-se ../UTMBuild/UTM.xcarchive ../UTMBuild/Package
+      - name: Upload UTM SE build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXWindows-UTM-SE-unsigned
+          path: |
+            UTMBuild/UTM.xcarchive
+            UTMBuild/Package
+          if-no-files-found: error
+          retention-days: 7
