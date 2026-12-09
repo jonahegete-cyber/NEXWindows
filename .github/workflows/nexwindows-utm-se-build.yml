@@ -1,0 +1,73 @@
+name: Build NEXWindows QEMU engine (UTM SE)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/nexwindows-utm-se-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-utm-se:
+    name: Build x86_64-capable UTM SE for iPhone
+    runs-on: macos-26
+    timeout-minutes: 360
+    steps:
+      - name: Checkout official UTM source with submodules
+        uses: actions/checkout@v4
+        with:
+          repository: utmapp/UTM
+          ref: main
+          submodules: recursive
+          path: UTM
+
+      - name: Select Xcode and show toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          swift --version
+
+      - name: Install UTM build prerequisites
+        run: |
+          brew uninstall cmake || true
+          brew install bison pkg-config gettext glib-utils libgpg-error nasm make meson cmake
+          brew install llvm spirv-llvm-translator libxcb libxrandr ldid
+          pip3 install --break-system-packages --user six pyparsing pyyaml setuptools distlib mako
+          gem install --user-install xcpretty
+          echo "/usr/local/opt/bison/bin:/opt/homebrew/opt/bison/bin" >> "$GITHUB_PATH"
+          rm -f /usr/local/lib/pkgconfig/*.pc
+
+      - name: Build UTM SE dependency sysroot (ARM64 iOS, threaded TCG)
+        working-directory: UTM
+        env:
+          NCPU: "1"
+        run: |
+          set -euo pipefail
+          ./scripts/build_dependencies.sh -p ios-tci -a arm64
+
+      - name: Build the real UTM SE iOS app archive
+        working-directory: UTM
+        run: |
+          set -euo pipefail
+          mkdir -p ../UTMBuild
+          ./scripts/build_utm.sh -k iphoneos -s iOS-SE -a arm64 -o ../UTMBuild/UTM
+
+      - name: Package UTM SE IPA for signing and device testing
+        working-directory: UTM
+        run: |
+          set -euo pipefail
+          mkdir -p ../UTMBuild/Package
+          ./scripts/package.sh ipa-se ../UTMBuild/UTM.xcarchive ../UTMBuild/Package
+          test -s "../UTMBuild/Package/UTM SE.ipa"
+
+      - name: Upload real UTM SE build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXWindows-UTM-SE-x86_64-engine-build
+          path: |
+            UTMBuild/UTM.xcarchive
+            UTMBuild/Package/UTM SE.ipa
+          if-no-files-found: error
+          retention-days: 14
