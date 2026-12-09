@@ -8,3 +8,16 @@ The Xcode project is in [`NEXWindows/`](NEXWindows/). The GitHub Actions workflo
 
 
 CI uses the macOS 15 GitHub Actions runner to build the iOS Simulator target.
+
+## iOS project generation
+
+The iOS Xcode project is defined by `NEXWindows/project.yml`. Regenerate the project before opening it in Xcode:
+
+```bash
+cd NEXWindows
+brew install xcodegen
+xcodegen generate --spec project.yml
+open NEXWindows.xcodeproj
+```
+
+The GitHub Actions workflow performs the same generation step before building the iOS Simulator target.
