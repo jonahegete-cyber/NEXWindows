@@ -10,12 +10,6 @@ struct VMSetupView: View {
     @State private var diskURL: URL? = VirtualDiskStore.existingDiskURL()
     @State private var diskError: String?
     @State private var isCreatingDisk = false
-    @State private var diskURL: URL? = VirtualDiskStore.existingDiskURL()
-    @State private var diskError: String?
-    @State private var isCreatingDisk = false
-    @State private var diskURL: URL? = VirtualDiskStore.existingDiskURL()
-    @State private var diskError: String?
-    @State private var isCreatingDisk = false
     @StateObject private var engine = VMEngine()
 
     private var configuration: VMConfiguration {
@@ -232,79 +226,6 @@ struct VMSetupView: View {
     }
 
 
-    private var diskStorageCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Lokaler Windows-Speicher", systemImage: "internaldrive")
-                .font(.headline)
-            Text(diskURL == nil ? "Noch keine virtuelle Festplatte erstellt." : "Virtuelle Festplatte vorbereitet: bis zu 25 GB")
-                .font(.subheadline)
-                .foregroundStyle(diskURL == nil ? Color.secondary : Color.green)
-            Text("Die Datei bleibt im privaten App-Speicher. Sie ist als dynamisch wachsendes Laufwerk vorgesehen und belegt nicht sofort 25 GB.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Button {
-                Task { await createVirtualDisk() }
-            } label: {
-                HStack {
-                    if isCreatingDisk { ProgressView().tint(.white) }
-                    Text(isCreatingDisk ? "Wird vorbereitet …" : (diskURL == nil ? "25-GB-Laufwerk vorbereiten" : "Laufwerk ist vorbereitet"))
-                }
-                .frame(maxWidth: .infinity)
-                .padding()
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(isCreatingDisk || diskURL != nil)
-            if let diskError {
-                Text(diskError).font(.footnote).foregroundStyle(.red)
-            }
-        }
-        .padding()
-        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
-    }
-
-    @MainActor
-    private func createVirtualDisk() async {
-        isCreatingDisk = true
-        diskError = nil
-        defer { isCreatingDisk = false }
-        do {
-            diskURL = try await VirtualDiskStore.createDisk(maxSizeGiB: 25)
-        } catch {
-            diskError = error.localizedDescription
-        }
-    }
-
-
-    private var diskStorageCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label("Lokaler Windows-Speicher", systemImage: "internaldrive").font(.headline)
-            Text(diskURL == nil ? "Noch keine virtuelle Festplatte erstellt." : "Virtuelle Festplatte vorbereitet: bis zu 25 GB")
-                .font(.subheadline)
-                .foregroundStyle(diskURL == nil ? Color.secondary : Color.green)
-            Text("Die Datei bleibt im privaten App-Speicher. Sie ist als dynamisch wachsendes Laufwerk vorgesehen und belegt nicht sofort 25 GB.")
-                .font(.caption).foregroundStyle(.secondary)
-            Button { Task { await createVirtualDisk() } } label: {
-                HStack {
-                    if isCreatingDisk { ProgressView().tint(.white) }
-                    Text(isCreatingDisk ? "Wird vorbereitet …" : (diskURL == nil ? "25-GB-Laufwerk vorbereiten" : "Laufwerk ist vorbereitet"))
-                }.frame(maxWidth: .infinity).padding()
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(isCreatingDisk || diskURL != nil)
-            if let diskError { Text(diskError).font(.footnote).foregroundStyle(.red) }
-        }
-        .padding()
-        .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
-    }
-
-    @MainActor
-    private func createVirtualDisk() async {
-        isCreatingDisk = true
-        diskError = nil
-        defer { isCreatingDisk = false }
-        do { diskURL = try await VirtualDiskStore.createDisk(maxSizeGiB: 25) }
-        catch { diskError = error.localizedDescription }
-    }
 
     @MainActor
     private func importISO(from url: URL) async {
