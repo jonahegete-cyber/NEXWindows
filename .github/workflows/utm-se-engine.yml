@@ -31,8 +31,6 @@ jobs:
           brew update
           brew install bison pkg-config gettext glib libgpg-error nasm meson cmake
           brew install llvm spirv-llvm-translator spirv-tools libxcb libxrandr
-          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
           python3 -m venv "$RUNNER_TEMP/utm-python"
           "$RUNNER_TEMP/utm-python/bin/python" -m pip install --upgrade pip setuptools
           "$RUNNER_TEMP/utm-python/bin/python" -m pip install six pyparsing pyyaml distlib mako
@@ -43,7 +41,9 @@ jobs:
           NCPU: 2
         run: |
           set -euo pipefail
-          export PATH="$RUNNER_TEMP/utm-python/bin:$PATH"
+          export PATH="$RUNNER_TEMP/utm-python/bin:$(brew --prefix bison)/bin:$(brew --prefix llvm)/bin:$(brew --prefix)/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+          command -v mkdir
+          command -v xcodebuild
           mkdir -p ../UTMBuild
           ./scripts/build_dependencies.sh -p ios-tci -a arm64
           ./scripts/build_utm.sh -k iphoneos -s iOS-SE -a arm64 -o ../UTMBuild/UTM
