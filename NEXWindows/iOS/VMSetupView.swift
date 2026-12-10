@@ -189,7 +189,7 @@ struct VMSetupView: View {
                 .font(.headline)
             Text(diskURL == nil ? "Noch keine virtuelle Festplatte erstellt." : "Virtuelle Festplatte vorbereitet: bis zu 25 GB")
                 .font(.subheadline)
-                .foregroundStyle(diskURL == nil ? .secondary : .green)
+                .foregroundStyle(diskURL == nil ? Color.secondary : Color.green)
             Text("Die Datei bleibt im privaten App-Speicher. Sie belegt nicht sofort 25 GB, sondern ist als dynamisch wachsendes Laufwerk vorgesehen.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
