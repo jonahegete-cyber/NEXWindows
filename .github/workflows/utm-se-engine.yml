@@ -20,29 +20,47 @@ jobs:
           ref: main
           submodules: recursive
           path: UTM
+
       - name: Select Xcode
         run: |
           xcode-select -p
           xcodebuild -version
-      - name: Install complete UTM build prerequisites
+
+      - name: Install UTM build prerequisites
         run: |
-          brew install bison pkg-config gettext glib-utils libgpg-error nasm make meson cmake
+          brew update
+          brew install bison pkg-config gettext glib libgpg-error nasm meson cmake
           brew install llvm spirv-llvm-translator spirv-tools libxcb libxrandr
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
-          python3 -m pip install --user six pyparsing pyyaml setuptools distlib mako
+          python3 -m venv "$RUNNER_TEMP/utm-python"
+          "$RUNNER_TEMP/utm-python/bin/python" -m pip install --upgrade pip setuptools
+          "$RUNNER_TEMP/utm-python/bin/python" -m pip install six pyparsing pyyaml distlib mako
+
       - name: Build UTM SE and QEMU dependencies
         working-directory: UTM
         env:
-          NCPU: 1
+          NCPU: 2
+          PATH: /opt/homebrew/opt/bison/bin:/opt/homebrew/opt/llvm/bin:/usr/local/opt/bison/bin:/usr/local/opt/llvm/bin:${{ env.PATH }}
         run: |
           set -euo pipefail
+          export PATH="$RUNNER_TEMP/utm-python/bin:$PATH"
+          mkdir -p ../UTMBuild
           ./scripts/build_dependencies.sh -p ios-tci -a arm64
-          ./scripts/build_utm.sh -k iphoneos -s iOS-SE -a arm64 -o ../UTMBuild
+          ./scripts/build_utm.sh -k iphoneos -s iOS-SE -a arm64 -o ../UTMBuild/UTM
+
+      - name: Verify archive before packaging
+        run: |
+          test -d UTMBuild/UTM.xcarchive/Products/Applications/UTM\ SE.app
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "UTMBuild/UTM.xcarchive/Products/Applications/UTM SE.app/Info.plist"
+          du -sh UTMBuild/UTM.xcarchive
+
       - name: Package unsigned IPA for inspection
         working-directory: UTM
         run: |
+          mkdir -p ../UTMBuild/Package
           ./scripts/package.sh ipa-se ../UTMBuild/UTM.xcarchive ../UTMBuild/Package
+
       - name: Upload UTM SE build artifacts
         uses: actions/upload-artifact@v4
         with:
