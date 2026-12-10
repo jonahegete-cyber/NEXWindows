@@ -2,15 +2,21 @@
 
 NEXWindows is an iOS app project intended to run a real Windows 10 or Windows 11 virtual machine locally on an iPhone. The guest OS is intended to execute on-device, not in a browser or on a remote server.
 
-## Current implementation
+## Implemented in this repository
 
-- SwiftUI app shell with Windows 10 / Windows 11 selection.
-- User-selected ISO import.
-- ISO copied into the app's private Application Support directory so it is available locally after import.
+- SwiftUI setup screen with Windows 10 / Windows 11 selection.
+- User-selected ISO import into the app's private Application Support directory.
 - Preliminary VM configuration presets.
-- Explicit engine status: Windows boot is disabled until a real emulator is integrated.
+- Sparse 25 GiB raw-disk container creation scaffold.
+- Explicit engine status: Windows boot remains disabled until a real engine is integrated and tested.
 
-**This is still a development build, not a working Windows emulator.** The QEMU engine, virtual disk creation, VM lifecycle, display/input bridge, signing, and physical-device tests remain outstanding.
+## Current build status
+
+The GitHub Actions workflow builds the upstream UTM SE iOS engine from the official UTM source. It is a prerequisite/build experiment, **not yet the NEXWindows app**. The resulting unsigned UTM SE package must still be inspected and integrated with this project's SwiftUI setup, local ISO storage, VM disk, and Windows-specific configuration.
+
+[View the UTM SE build workflow](https://github.com/jonahegete-cyber/NEXWindows/actions/workflows/utm-se-engine.yml).
+
+**There is currently no installable, working NEXWindows IPA.** A successful upstream UTM archive or unsigned UTM IPA alone does not mean NEXWindows is integrated, signed, or tested.
 
 ## Engine direction
 
@@ -26,6 +32,15 @@ Official build instructions: [UTM iOS Development](https://github.com/utmapp/UTM
 - Once the ISO and VM disk are stored locally, the guest can operate offline.
 - The user must supply legitimate Windows installation media and activation.
 
+## Remaining engineering gates
+
+1. Complete and inspect the upstream UTM SE build.
+2. Integrate UTM's actual VM model, lifecycle, display, input, and storage code into NEXWindows.
+3. Attach the app-local ISO and sparse disk image to a configured x86_64 VM.
+4. Implement Windows 10 boot/install first; validate it on a physical iPhone.
+5. Evaluate Windows 11 firmware/TPM/Secure Boot compatibility separately.
+6. Sign the NEXWindows app using an Apple-supported development profile and test installation on the user's iPhone.
+
 ## Build and distribution
 
-A native iOS app must be built with Xcode and signed using an Apple-supported signing method. A GitHub source repository is not itself an installable app. No IPA is produced by this source-only scaffold yet.
+A native iOS app must be built with Xcode and signed using an Apple-supported signing method. A GitHub source repository or unsigned IPA is not a ready-to-install iPhone app. Signing requires the appropriate Apple developer identity and provisioning profiles; physical-device testing must be performed on an actual iPhone.
